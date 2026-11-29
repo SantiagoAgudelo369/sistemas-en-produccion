@@ -29,6 +29,8 @@ que el abogado le pregunte a la IA sobre sus propias consultas: "¿qué error re
 ayer?". Responde con lo que pasó en cada una.
 
 - **22 despachos con acceso y más de 140 consultas analizadas** (28-nov-2026).
+- Lo que encontró: en 117 consultas de 12 despachos (24-nov-2026), en 9 de ellos el error que más se repite es
+  explicar la ley antes de terminar el diagnóstico de la persona.
 - Entrada por correo y una llave por dispositivo, para que un despacho nunca vea las consultas de otro.
 
 ## 3. Testigo de consultas
