@@ -7,6 +7,9 @@ Todo lo de esta página está corriendo hoy en Chispa, la agencia de adquisició
 en Colombia donde llevo la parte técnica. Las cifras son medidas, con su fecha. No hay nombres de clientes ni código
 de ellos: aquí está cómo funciona cada sistema y tres piezas de código de ejemplo escritas para mostrar el patrón.
 
+*English: how the production systems I built work (WhatsApp agent, AI review of sales calls, recurring payments,
+outbound email, CRM operations), with measured numbers and three runnable Python examples.*
+
 **Cómo trabajo.** Uso IA (Claude Code) como herramienta principal: yo diseño la solución, la IA me ayuda a escribir el
 código, y yo lo pruebo, lo pongo en producción y lo mantengo. Lo que sale mal lo arreglo de raíz y queda vigilado por
 código.
@@ -17,7 +20,7 @@ Una persona llena un formulario o escribe por WhatsApp. El agente le responde en
 descartan a quien no califica, le ofrece horarios reales de la agenda del abogado y deja la cita creada en el CRM.
 Antes de la cita le confirma por botones y, si no puede, la reprograma.
 
-- **Más de 2.600 personas atendidas y más de 1.500 citas agendadas desde enero de 2026** (medido el 6-nov-2026).
+- **Más de 2.600 personas atendidas y más de 2.000 citas agendadas desde enero de 2026.**
 - La conversación corre en la IA del CRM (GoHighLevel). Lo que construí alrededor: los flujos, las plantillas de
   WhatsApp aprobadas por Meta (de utilidad, para que no las frene el tope de marketing), y los webhooks en Python que
   evitan citas duplicadas, vigilan que el bot no prometa lo que no puede y reparan lo que se descuadra.
@@ -60,7 +63,7 @@ los rebotes, respeta las bajas y frena a quien ya es cliente.
 
 ## 6. Operación de decenas de cuentas de CRM
 
-Cada cliente nuevo nace de una plantilla neutra: 23 flujos y unos 220 pasos por cuenta. Por la API se manejan
+Cada cliente nuevo nace de una plantilla neutra, así que su cuenta arranca completa sin armar nada a mano. Por la API se manejan
 permisos (un candado para el plan mensual y una ventana temporal de dos horas para que el cliente conecte su Facebook
 sin ver lo demás, ver `ejemplos/ventana_temporal.py`), modo mantenimiento para cambiar datos sin disparar mensajes a
 personas reales, y un revisor que cada noche busca datos de un cliente metidos en la cuenta de otro.
@@ -93,4 +96,26 @@ Escritos para esta página, con el mismo patrón que uso en producción:
 - `ejemplos/buzon_existe.py`: pregunta a cada servidor de correo si un buzón existe, agrupando por dominio.
 - `ejemplos/ventana_temporal.py`: abre un permiso por un tiempo, lo cierra solo y comprueba que quedó cerrado.
 
-Contacto: Instagram o LinkedIn (Jeremy Santiago Agudelo Flórez).
+### Correr los ejemplos
+
+Python 3.10 o más nuevo. Dos de los tres solo usan la librería estándar y traen una prueba al final:
+
+```bash
+git clone https://github.com/SantiagoAgudelo369/sistemas-en-produccion
+cd sistemas-en-produccion/ejemplos
+python verificar_evento_pago.py      # (True, 'ok') y luego (False, 'la firma no coincide')
+python ventana_temporal.py           # abre la ventana, la cierra al vencer y comprueba
+```
+
+`buzon_existe.py` necesita `dnspython` y salida al puerto 25, que muchas redes de hogar bloquean:
+
+```bash
+pip install dnspython
+python buzon_existe.py ana@gmail.com luis@hotmail.com
+```
+
+## Licencia
+
+El código de `ejemplos/` va con licencia MIT (archivo LICENSE).
+
+Contacto: [LinkedIn](https://www.linkedin.com/in/jeremy-santiago-agudelo-fl%C3%B3rez-772988423/)
