@@ -11,10 +11,6 @@ de ellos: aquí está cómo funciona cada sistema y tres piezas de código de ej
 outbound email, CRM operations, real-case exams for prompts, disaster recovery, failover), with measured numbers,
 architecture decisions and three runnable Python examples.*
 
-**Cómo trabajo.** Uso IA (Claude Code) como herramienta principal: yo diseño la solución, la IA me ayuda a escribir el
-código, y yo lo pruebo, lo pongo en producción y lo mantengo. Lo que sale mal lo arreglo de raíz y queda vigilado por
-código.
-
 ## 1. Agente de WhatsApp que califica y agenda
 
 Una persona llena un formulario o escribe por WhatsApp. El agente le responde en segundos, le hace las preguntas que
