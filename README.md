@@ -8,7 +8,8 @@ en Colombia donde llevo la parte técnica. Las cifras son medidas, con su fecha.
 de ellos: aquí está cómo funciona cada sistema y tres piezas de código de ejemplo escritas para mostrar el patrón.
 
 *English: how the production systems I built work (WhatsApp agent, AI review of sales calls, recurring payments,
-outbound email, CRM operations), with measured numbers and three runnable Python examples.*
+outbound email, CRM operations, real-case exams for prompts, disaster recovery, failover), with measured numbers,
+architecture decisions and three runnable Python examples.*
 
 **Cómo trabajo.** Uso IA (Claude Code) como herramienta principal: yo diseño la solución, la IA me ayuda a escribir el
 código, y yo lo pruebo, lo pongo en producción y lo mantengo. Lo que sale mal lo arreglo de raíz y queda vigilado por
@@ -17,10 +18,11 @@ código.
 ## 1. Agente de WhatsApp que califica y agenda
 
 Una persona llena un formulario o escribe por WhatsApp. El agente le responde en segundos, le hace las preguntas que
-descartan a quien no califica, le ofrece horarios reales de la agenda del abogado y deja la cita creada en el CRM.
+descartan a quien no califica y le ofrece los horarios reales de la agenda. La cita queda creada en el CRM.
 Antes de la cita le confirma por botones y, si no puede, la reprograma.
 
-- **Más de 2.600 personas atendidas y más de 2.000 citas agendadas desde enero de 2026.**
+- **Más de 3.900 personas atendidas, y más de 2.500 citas en el sistema de agenda** (17-dic-2026). La mayoría escoge su
+  hora en el calendario de la página; el agente se encarga del resto de la conversación.
 - La conversación corre en la IA del CRM (GoHighLevel). Lo que construí alrededor: los flujos, las plantillas de
   WhatsApp aprobadas por Meta (de utilidad, para que no las frene el tope de marketing), y los webhooks en Python que
   evitan citas duplicadas, vigilan que el bot no prometa lo que no puede y reparan lo que se descuadra.
@@ -68,9 +70,78 @@ permisos (un candado para el plan mensual y una ventana temporal de dos horas pa
 sin ver lo demás, ver `ejemplos/ventana_temporal.py`), modo mantenimiento para cambiar datos sin disparar mensajes a
 personas reales, y un revisor que cada noche busca datos de un cliente metidos en la cuenta de otro.
 
+## 7. Exámenes con casos reales antes de cada cambio
+
+Cambiar una frase de las instrucciones de la IA arregla un caso y puede dañar otros diez. Por eso cada cambio presenta un
+examen con casos que ya ocurrieron y cuya respuesta se conoce. Si saca menos nota que la versión anterior, no se publica.
+
+- **534 casos en tres exámenes** (22-dic-2026): 248 de 253 en decidir si una reunión se dio, 135 de 135 en el alta de
+  clientes y 146 de 146 en el agente. El primero le pasa a una persona lo que no puede decidir.
+- El programa, sin los casos, está abierto en [examen-de-prompts](https://github.com/SantiagoAgudelo369/examen-de-prompts).
+
+## 8. Reconstruir todo desde la copia
+
+Una copia que nadie ha restaurado es una suposición. En diciembre levanté el servidor completo en una máquina vacía, solo
+con la copia guardada en otro proveedor.
+
+- **13 minutos y 58 segundos** desde la máquina vacía hasta el servidor arriba (18-dic-2026).
+- Los primeros intentos fallaron: faltaban cuatro piezas que no estaban en la copia. Ya entran.
+- Un vigía en otra nube revisa el servidor cada 5 minutos, porque un vigilante dentro del servidor se cae con él.
+- La idea en pequeño: [respaldo-verificado](https://github.com/SantiagoAgudelo369/respaldo-verificado).
+
+## 9. Dos equipos, un solo turno
+
+Hay robots que necesitan un navegador con sesión abierta y corren en un computador de la casa. Si se apaga, otro toma el
+turno. El permiso vence a los 12 minutos si no se renueva, y quien no lo tiene no publica. Así nunca trabajan los dos a la vez.
+
+```mermaid
+sequenceDiagram
+  participant A as Equipo A
+  participant T as Turno (servidor)
+  participant B as Equipo B
+  A->>T: pido el turno
+  T-->>A: es tuyo por 12 min
+  B->>T: pido el turno
+  T-->>B: lo tiene A
+  Note over A: se va la luz
+  B->>T: pido el turno (ya venció)
+  T-->>B: es tuyo
+  Note over A: vuelve, pide turno y espera
+```
+
+La versión abierta agrega un número que solo sube, para que un equipo que despierta tarde no publique con un turno viejo:
+[turno-entre-equipos](https://github.com/SantiagoAgudelo369/turno-entre-equipos).
+
+## 10. Contar lo que el bot promete
+
+El agente decía «ya te mando el enlace» y a veces el enlace no salía. Leída, la conversación se veía bien. Contada, no:
+**18 de 55 promesas sin cumplir** entre el 7 y el 20 de diciembre de 2026.
+
+- Causa: una pieza escribía la promesa y otra mandaba el enlace. Ahora las dos cosas salen del mismo lugar, en 19 cuentas.
+- Un contador aparte compara cada hora lo prometido con lo enviado.
+- Versión abierta: [promesas-de-bot](https://github.com/SantiagoAgudelo369/promesas-de-bot).
+
+## 11. Lista de lo que se daña
+
+Cada falla que encuentra la vigilancia queda en una tabla, con su tipo, su cuenta y quién la cerró.
+
+- **1.972 fallas desde agosto de 2026, 1.823 cerradas** (23-dic-2026).
+- Lo que más se daña: reuniones (700), cuentas que se alejaron de la plantilla (313), permisos, dominios y páginas (157),
+  conversaciones (121), datos de un cliente en la cuenta de otro (84) y campos en blanco (68).
+
+## 12. Una sola puerta para la IA
+
+39 robots le piden cosas a un modelo. Todos pasan por el mismo programa, que lleva la cuenta de lo que gasta cada uno, pone
+el tope y usa un modelo local cuando el principal no responde. Antes de pedirle algo a la IA se revisa si alcanza con una
+regla, una tabla o un cálculo, que no gastan y dan siempre la misma respuesta.
+
+## Decisiones de arquitectura
+
+El porqué de las que más preguntan, con lo que costó cada una: [decisiones/](decisiones/).
+
 ## Infraestructura
 
-- Servidor Linux con **195 tareas programadas en systemd** que se reparan solas y avisan si algo falla.
+- Servidor Linux con **265 tareas programadas en systemd** (23-dic-2026) que reintentan solas y avisan si algo falla.
 - CRM interno en FastAPI y SQLite; servicios en Python con su propio servidor HTTP cuando no hace falta más.
 - Playwright para las pantallas que no tienen API.
 - IA local en la GPU del PC (transcripción con faster-whisper, voz con OmniVoice) cuando no conviene pagar una API.
@@ -86,6 +157,8 @@ flowchart LR
   H[Webhooks y tareas en Python] --- B
   H --- C
   H --- G
+  V[Vigía en otra nube] -.revisa cada 5 min.-> H
+  X[Exámenes con casos reales] -->|aprueba o devuelve| B
 ```
 
 ## Ejemplos de código
