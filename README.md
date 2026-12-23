@@ -119,7 +119,6 @@ El agente decía «ya te mando el enlace» y a veces el enlace no salía. Leída
 
 - Causa: una pieza escribía la promesa y otra mandaba el enlace. Ahora las dos cosas salen del mismo lugar, en 19 cuentas.
 - Un contador aparte compara cada hora lo prometido con lo enviado.
-- Versión abierta: [promesas-de-bot](https://github.com/SantiagoAgudelo369/promesas-de-bot).
 
 ## 11. Lista de lo que se daña
 
